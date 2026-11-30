@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SkillGap AI – Personal Learning &amp; Skill Gap Detection</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1b1f2a;--mu:#5d6577;--ac:#4f46e5;--ok:#16a34a;--bad:#dc2626;--bd:#e3e6ef;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1220;--card:#181c2e;--tx:#eceefa;--mu:#9aa2bd;--ac:#8b85ff;--ok:#4ade80;--bad:#f87171;--bd:#2a3050;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1220;--card:#181c2e;--tx:#eceefa;--mu:#9aa2bd;--ac:#8b85ff;--ok:#4ade80;--bad:#f87171;--bd:#2a3050;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 380px at 50% -120px,color-mix(in srgb,var(--ac) 20%,transparent),transparent),var(--bg);color:var(--tx);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:920px;margin:0 auto;padding:20px 16px 48px}
+header{text-align:center;padding:18px 0 22px}
+.badge{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent);border-radius:99px;padding:4px 12px;margin-bottom:10px}
+h1{font-size:34px;line-height:1.15;margin:0 0 8px;letter-spacing:-.02em;background:linear-gradient(90deg,var(--ac),#ec4899);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:17px;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+.n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ac);color:#fff;font-size:13px;font-weight:700}
+.sub{color:var(--mu);margin:0 auto;max-width:520px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 1px 2px rgba(20,24,50,.05),0 8px 24px rgba(20,24,50,.06)}
+select,textarea,button{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:9px 12px}
+textarea{width:100%;min-height:80px;resize:vertical}
+button{cursor:pointer;transition:transform .12s,opacity .12s}button:hover{opacity:.88;transform:translateY(-1px)}button.p{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}select{min-width:240px;font-weight:600}select:focus,textarea:focus{outline:2px solid var(--ac);outline-offset:1px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:6px;border:1px solid var(--bd);border-radius:999px;padding:5px 12px;cursor:pointer;user-select:none}
+.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.chip input{display:none}
+.chip{transition:all .15s}.chip:hover{border-color:var(--ac)}.chip.on::before{content:"✓";font-weight:700}
+.bar{height:14px;background:var(--bg);border:1px solid var(--bd);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ac);transition:width .4s}
+.big{font-size:38px;font-weight:700;color:var(--ac)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+.step{display:flex;align-items:center;gap:12px;padding:12px 8px;border-top:1px solid var(--bd);border-radius:10px;transition:background .15s}.step:hover{background:var(--bg)}.step input{width:18px;height:18px;accent-color:var(--ac)}
+.step:first-of-type{border-top:0}
+.step.done .t{text-decoration:line-through;color:var(--mu)}
+.pri{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--bd);color:var(--mu);white-space:nowrap}
+.hi{color:var(--bad);border-color:var(--bad)}
+.mu{color:var(--mu);font-size:13px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+li{margin:3px 0}ul{margin:0;padding-left:18px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<span class="badge">AI-POWERED LEARNING ASSISTANT</span>
+<h1>SkillGap AI</h1>
+<p class="sub">Detect your skill gaps for a target role and get a personalized, prerequisite-ordered learning path.</p>
+</header>
+
+<div class="card">
+<h2><span class="n">1</span>Choose target role</h2>
+<select id="role"></select>
+</div>
+
+<div class="card">
+<h2><span class="n">2</span>Tell us what you know</h2>
+<p class="mu" style="margin-top:0">Paste your resume or skills text and click Extract (NLP keyword and synonym matching), then tick or untick skills manually.</p>
+<textarea id="txt" placeholder="e.g. I have built small projects using Python, pandas and SQL, and know basic Git and HTML/CSS…"></textarea>
+<div class="row" style="margin:10px 0">
+<button class="p" id="ext">Extract skills</button>
+<button id="clr">Clear</button>
+</div>
+<div class="chips" id="chips"></div>
+</div>
+
+<div class="card">
+<h2><span class="n">3</span>Your skill gap analysis</h2>
+<div class="grid">
+<div><div class="big" id="score">0%</div><div class="mu">Role readiness (weighted)</div><div class="bar" style="margin-top:8px"><i id="fill" style="width:0"></i></div></div>
+<div><div class="mu">Skills you have</div><ul id="have"></ul></div>
+</div>
+</div>
+
+<div class="card">
+<h2><span class="n">4</span>Personalized learning path</h2>
+<p class="mu" style="margin-top:0" id="plan"></p>
+<div id="path"></div>
+</div>
+</main>
+
+<script>
+// Role skill map: [skill, synonyms, weight(1-5), free resource, est. hours]. Listed in prerequisite order.
+const ROLES={
+"Data Analyst":[
+["Excel",["excel","spreadsheet","google sheets"],3,"Excel basics – Microsoft Learn / YouTube",15],
+["SQL",["sql","mysql","postgres","postgresql","sqlite"],5,"SQLBolt + Mode SQL tutorial",20],
+["Python",["python"],4,"CS50P / freeCodeCamp Python",30],
+["Pandas",["pandas","numpy","dataframe"],4,"Kaggle Learn – Pandas",12],
+["Statistics",["statistics","probability","hypothesis","regression"],4,"Khan Academy Statistics",25],
+["Data Visualization",["tableau","power bi","matplotlib","seaborn","visualization","dashboard"],4,"Kaggle Learn – Data Visualization",12],
+["Data Cleaning",["data cleaning","data wrangling","preprocessing"],3,"Kaggle Learn – Data Cleaning",8],
+["Communication",["communication","presentation","storytelling","reporting"],2,"Storytelling with Data (blog)",6]],
+"Frontend Developer":[
+["HTML",["html"],5,"MDN – Learn HTML",10],
+["CSS",["css","flexbox","grid","tailwind","bootstrap"],5,"MDN – Learn CSS",20],
+["JavaScript",["javascript","js","es6","typescript"],5,"javascript.info",40],
+["Git",["git","github"],3,"Git &amp; GitHub – freeCodeCamp",6],
+["React",["react","jsx","next.js","nextjs"],4,"React.dev tutorial",30],
+["Responsive Design",["responsive","mobile-first","media quer"],3,"web.dev – Learn Responsive Design",8],
+["REST APIs",["rest","api","fetch","axios","json"],3,"MDN – Fetch API",8],
+["Testing",["jest","testing","cypress","unit test"],2,"Testing JavaScript (free intro)",10]],
+"Backend Developer":[
+["Programming Language",["python","java","node","golang","c#","php"],5,"Pick one: CS50 / Java MOOC",40],
+["Git",["git","github"],3,"Git &amp; GitHub – freeCodeCamp",6],
+["SQL &amp; Databases",["sql","mysql","postgres","mongodb","database","dbms"],5,"SQLBolt + MongoDB University",20],
+["REST APIs",["rest","api","fastapi","express","flask","django","spring"],5,"FastAPI / Express official docs",20],
+["Authentication",["jwt","oauth","authentication","auth"],3,"Auth0 – JWT intro",6],
+["Docker",["docker","container"],3,"Docker Get Started",8],
+["Cloud Basics",["aws","azure","gcp","cloud","render","heroku"],2,"AWS Cloud Practitioner Essentials",15],
+["System Design",["system design","scalability","caching","microservices"],3,"System Design Primer (GitHub)",25]],
+"DevOps Engineer":[
+["Linux",["linux","ubuntu","shell","command line","bash"],5,"Linux Journey (free)",15],
+["Git",["git","github","gitlab"],3,"Git and GitHub – freeCodeCamp",6],
+["Scripting",["bash","shell script","python","automation"],4,"Automate the Boring Stuff (free)",20],
+["CI/CD",["ci/cd","jenkins","github actions","gitlab ci","pipeline"],5,"GitHub Actions official docs",12],
+["Docker",["docker","container"],5,"Docker Get Started",10],
+["Kubernetes",["kubernetes","k8s","helm"],4,"Kubernetes Basics (kubernetes.io)",25],
+["Cloud (AWS/Azure/GCP)",["aws","azure","gcp","cloud"],4,"AWS Cloud Practitioner Essentials",20],
+["Infrastructure as Code",["terraform","ansible","infrastructure as code","iac","cloudformation"],3,"Terraform Get Started tutorials",15],
+["Monitoring",["prometheus","grafana","monitoring","logging","elk"],3,"Grafana + Prometheus quickstarts",10]],
+"UI/UX Designer":[
+["Design Principles",["design principles","typography","color theory","layout","visual hierarchy"],4,"Refactoring UI (free tips) / Google UX basics",10],
+["User Research",["user research","interview","persona","survey","empathy"],4,"NN/g free articles",12],
+["Wireframing",["wireframe","sketch","low-fidelity","user flow"],3,"Figma wireframing tutorials (YouTube)",8],
+["Figma",["figma","adobe xd","sketch app"],5,"Figma official Learn Design",15],
+["Prototyping",["prototype","prototyping","interaction design","micro-interaction"],4,"Figma prototyping course (free)",10],
+["Usability Testing",["usability","user testing","a/b test","heuristic"],4,"Maze usability testing guide",8],
+["Design Systems",["design system","component library","style guide","atomic design"],3,"Material Design / Atlassian DS docs",10],
+["HTML and CSS Basics",["html","css"],2,"MDN – Learn Web Development",15]],
+"ML Engineer":[
+["Python",["python"],5,"CS50P / freeCodeCamp Python",30],
+["Math (Linear Algebra &amp; Calculus)",["linear algebra","calculus","matrix","gradient"],4,"3Blue1Brown + Khan Academy",30],
+["Statistics &amp; Probability",["statistics","probability","bayes"],4,"Khan Academy Statistics",25],
+["Pandas &amp; NumPy",["pandas","numpy"],4,"Kaggle Learn – Pandas",12],
+["Machine Learning",["machine learning","scikit","sklearn","regression","classification","random forest"],5,"Andrew Ng ML Specialization (audit)",50],
+["Deep Learning",["deep learning","neural network","tensorflow","pytorch","keras","cnn"],4,"fast.ai Practical Deep Learning",40],
+["NLP",["nlp","transformer","bert","llm","spacy"],3,"Hugging Face NLP Course",25],
+["MLOps &amp; Deployment",["mlops","docker","deploy","streamlit","flask","fastapi"],3,"Made With ML (free)",20]]
+};
+const $=id=>document.getElementById(id);
+let role,have=new Set(),done={};
+const key=()=>"sg_done_"+role;
+function load(){try{done=JSON.parse(localStorage.getItem(key())||"{}")}catch(e){done={}}}
+function save(){try{localStorage.setItem(key(),JSON.stringify(done))}catch(e){}}
+const sel=$("role");
+Object.keys(ROLES).forEach(r=>{const o=document.createElement("option");o.textContent=r;sel.appendChild(o)});
+function init(){role=sel.value;have=new Set();load();renderChips();render()}
+function renderChips(){
+ $("chips").innerHTML="";
+ ROLES[role].forEach(s=>{
+  const l=document.createElement("label");l.className="chip"+(have.has(s[0])?" on":"");
+  l.innerHTML='<input type="checkbox">'+s[0];
+  l.onclick=e=>{e.preventDefault();have.has(s[0])?have.delete(s[0]):have.add(s[0]);renderChips();render()};
+  $("chips").appendChild(l)})
+}
+function render(){
+ const sk=ROLES[role],tot=sk.reduce((a,s)=>a+s[2],0);
+ const got=sk.filter(s=>have.has(s[0])||done[s[0]]);
+ const sc=Math.round(got.reduce((a,s)=>a+s[2],0)/tot*100);
+ $("score").textContent=sc+"%";$("fill").style.width=sc+"%";$("score").style.color=sc>=70?"var(--ok)":sc>=40?"var(--ac)":"var(--bad)";
+ $("have").innerHTML=got.length?got.map(s=>'<li class="ok">'+s[0]+"</li>").join(""):'<li class="mu">None selected yet</li>';
+ const gaps=sk.filter(s=>!have.has(s[0])&&!done[s[0]]);
+ const hrs=gaps.reduce((a,s)=>a+s[4],0);
+ $("plan").innerHTML=gaps.length?"<b>"+gaps.length+" gap(s)</b> found, about <b>"+hrs+" hours</b> total (roughly "+Math.ceil(hrs/10)+" weeks at 10 hrs/week). Ordered by prerequisites; tick a topic when finished.":"No gaps detected. You are ready for this role!";
+ const p=$("path");p.innerHTML="";
+ sk.forEach(s=>{
+  if(have.has(s[0]))return;
+  const d=!!done[s[0]],pri=s[2]>=4?"High priority":s[2]==3?"Medium":"Low";
+  const el=document.createElement("div");el.className="step"+(d?" done":"");
+  el.innerHTML='<input type="checkbox" '+(d?"checked":"")+'><div style="flex:1"><div class="t"><b>'+s[0]+'</b></div><div class="mu">'+s[3]+" · ~"+s[4]+' hrs</div></div><span class="pri '+(s[2]>=4&&!d?"hi":"")+'">'+pri+"</span>";
+  el.querySelector("input").onchange=e=>{done[s[0]]=e.target.checked;save();render()};
+  p.appendChild(el)})
+}
+$("ext").onclick=()=>{
+ const t=$("txt").value.toLowerCase();
+ ROLES[role].forEach(s=>{if(s[1].some(w=>t.includes(w)))have.add(s[0])});
+ renderChips();render()};
+$("clr").onclick=()=>{$("txt").value="";have=new Set();renderChips();render()};
+sel.onchange=init;init();
+</script>
+</body>
+</html>
