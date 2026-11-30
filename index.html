@@ -20,7 +20,7 @@ h2{font-size:17px;margin:0 0 12px;display:flex;align-items:center;gap:10px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 1px 2px rgba(20,24,50,.05),0 8px 24px rgba(20,24,50,.06)}
 select,textarea,button{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:9px 12px}
 textarea{width:100%;min-height:80px;resize:vertical}
-button{cursor:pointer;transition:transform .12s,opacity .12s}button:hover{opacity:.88;transform:translateY(-1px)}button.p{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}select{min-width:240px;font-weight:600}select:focus,textarea:focus{outline:2px solid var(--ac);outline-offset:1px}
+button{cursor:pointer;transition:transform .12s,opacity .12s}button:hover{opacity:.88;transform:translateY(-1px)}button.p{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}select{min-width:240px;font-weight:600}.up{cursor:pointer;border:1px dashed var(--ac);color:var(--ac);border-radius:10px;padding:9px 14px;font-weight:600}.up:hover{background:color-mix(in srgb,var(--ac) 10%,transparent)}.up input{display:none}select:focus,textarea:focus{outline:2px solid var(--ac);outline-offset:1px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:flex;align-items:center;gap:6px;border:1px solid var(--bd);border-radius:999px;padding:5px 12px;cursor:pointer;user-select:none}
@@ -60,9 +60,11 @@ li{margin:3px 0}ul{margin:0;padding-left:18px}
 <p class="mu" style="margin-top:0">Paste your resume or skills text and click Extract (NLP keyword and synonym matching), then tick or untick skills manually.</p>
 <textarea id="txt" placeholder="e.g. I have built small projects using Python, pandas and SQL, and know basic Git and HTML/CSS…"></textarea>
 <div class="row" style="margin:10px 0">
+<label class="up">📄 Upload resume (PDF, DOCX or TXT)<input type="file" id="file" accept=".pdf,.docx,.txt"></label>
 <button class="p" id="ext">Extract skills</button>
 <button id="clr">Clear</button>
 </div>
+<div class="mu" id="fstat" style="margin-bottom:8px">Your file is read inside your browser only and is never uploaded anywhere.</div>
 <div class="chips" id="chips"></div>
 </div>
 
@@ -81,6 +83,9 @@ li{margin:3px 0}ul{margin:0;padding-left:18px}
 </div>
 </main>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <script>
 // Role skill map: [skill, synonyms, weight(1-5), free resource, est. hours]. Listed in prerequisite order.
 const ROLES={
@@ -179,6 +184,23 @@ $("ext").onclick=()=>{
  ROLES[role].forEach(s=>{if(s[1].some(w=>t.includes(w)))have.add(s[0])});
  renderChips();render()};
 $("clr").onclick=()=>{$("txt").value="";have=new Set();renderChips();render()};
+$("file").onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ const st=$("fstat");st.textContent="Reading "+f.name+"…";
+ try{
+  const n=f.name.toLowerCase();let t="";
+  if(n.endsWith(".pdf")){
+   const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;
+   for(let i=1;i<=pdf.numPages;i++){const c=await(await pdf.getPage(i)).getTextContent();t+=c.items.map(x=>x.str).join(" ")+"\n"}
+  }else if(n.endsWith(".docx")){
+   t=(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value;
+  }else{t=await f.text()}
+  if(!t.trim())throw new Error("empty");
+  $("txt").value=t.trim();$("ext").click();
+  st.textContent="Loaded "+f.name+" and extracted skills. Review the highlighted chips below.";
+ }catch(err){st.textContent="Could not read this file (scanned or image-only PDFs are not supported). Please paste the text instead."}
+ e.target.value="";
+};
 sel.onchange=init;init();
 </script>
 </body>
