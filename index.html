@@ -20,7 +20,7 @@ h2{font-size:17px;margin:0 0 12px;display:flex;align-items:center;gap:10px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 1px 2px rgba(20,24,50,.05),0 8px 24px rgba(20,24,50,.06)}
 select,textarea,button{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:9px 12px}
 textarea{width:100%;min-height:80px;resize:vertical}
-button{cursor:pointer;transition:transform .12s,opacity .12s}button:hover{opacity:.88;transform:translateY(-1px)}button.p{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}select{min-width:240px;font-weight:600}.up{cursor:pointer;border:1px dashed var(--ac);color:var(--ac);border-radius:10px;padding:9px 14px;font-weight:600}.up:hover{background:color-mix(in srgb,var(--ac) 10%,transparent)}.up input{display:none}a{color:var(--ac);text-decoration:none}a:hover{text-decoration:underline}.doc{border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin-top:14px;background:var(--bg)}.doc summary{cursor:pointer;font-weight:600}.doc p,.doc li{font-size:14px;color:var(--mu)}.doc code{background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:1px 6px;font-size:13px}.refs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 18px;margin:0;padding:0;list-style:none}.refs li{font-size:14px}.interp{margin-top:12px;font-size:14px}select:focus,textarea:focus{outline:2px solid var(--ac);outline-offset:1px}
+button{cursor:pointer;transition:transform .12s,opacity .12s}button:hover{opacity:.88;transform:translateY(-1px)}button.p{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}select{min-width:240px;font-weight:600}.up{cursor:pointer;border:1px dashed var(--ac);color:var(--ac);border-radius:10px;padding:9px 14px;font-weight:600}.up:hover{background:color-mix(in srgb,var(--ac) 10%,transparent)}.up input{display:none}a{color:var(--ac);text-decoration:none}a:hover{text-decoration:underline}.doc{border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin-top:14px;background:var(--bg)}.doc summary{cursor:pointer;font-weight:600}.doc p,.doc li{font-size:14px;color:var(--mu)}.doc code{background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:1px 6px;font-size:13px}.refs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 18px;margin:0;padding:0;list-style:none}.refs li{font-size:14px}.interp{margin-top:12px;font-size:14px}.rmb{font-size:13px;padding:4px 10px;margin-top:6px;color:var(--ac);border-color:var(--ac)}.rm{margin-top:8px;padding:10px 14px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);font-size:14px}.rm ol{margin:0 0 8px;padding-left:20px}select:focus,textarea:focus{outline:2px solid var(--ac);outline-offset:1px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:flex;align-items:center;gap:6px;border:1px solid var(--bd);border-radius:999px;padding:5px 12px;cursor:pointer;user-select:none}
@@ -178,6 +178,57 @@ const $=id=>document.getElementById(id);
 let role,have=new Set(),done={};
 const REFS={"Data Analyst":["https://roadmap.sh/data-analyst","Data Analyst roadmap"],"Frontend Developer":["https://roadmap.sh/frontend","Frontend roadmap"],"Backend Developer":["https://roadmap.sh/backend","Backend roadmap"],"ML Engineer":["https://roadmap.sh/ai-data-scientist","AI and Data Scientist roadmap"],"DevOps Engineer":["https://roadmap.sh/devops","DevOps roadmap"],"UI/UX Designer":["https://roadmap.sh/ux-design","UX Design roadmap"]};
 const key=()=>"sg_done_"+role;
+const openRM=new Set();
+const RMT=`Excel|Cells, formulas and functions (SUM, IF, XLOOKUP);Sorting, filtering and tables;Pivot tables and charts;Data validation and conditional formatting|Build a monthly expense dashboard
+SQL|SELECT, WHERE and ORDER BY;Aggregations and GROUP BY;JOINs across tables;Subqueries and window functions|Answer 10 business questions from a sample sales database
+Python|Syntax, variables and data types;Loops, conditionals and functions;Lists, dicts and file handling;Libraries and virtual environments|Build a command-line expense tracker
+Pandas|Series and DataFrames;Selecting and filtering data;GroupBy and merging;Time series and exporting results|Clean and analyze a Kaggle CSV dataset
+Statistics|Mean, median, variance and distributions;Probability basics;Hypothesis testing and p-values;Correlation and regression|Analyze an A/B test on sample data
+Data Visualization|Choose the right chart type;Matplotlib or Seaborn basics;Build a dashboard in Tableau or Power BI;Design for clarity|Create a dashboard from a public dataset
+Data Cleaning|Handle missing values;Remove duplicates and outliers;Fix data types and formats;Document each cleaning step|Clean a messy real-world CSV and write a short report
+Communication|Understand your audience;Structure insights as a story;One message per slide;Practice presenting findings|Present a 5-minute data story
+HTML|Document structure and tags;Text, links, images and lists;Forms and tables;Semantic HTML and accessibility|Build a personal portfolio page
+CSS|Selectors and the box model;Colors, fonts and spacing;Flexbox and Grid;Transitions and CSS variables|Style your portfolio and clone a landing page
+JavaScript|Variables, types and functions;DOM manipulation and events;Arrays, objects and ES6+;Async JS, promises and fetch|Build a to-do app or quiz game
+Git|init, add and commit;Branches and merging;Remote repos, push and pull;Pull requests and resolving conflicts|Publish a project to GitHub and open a pull request
+React|Components and JSX;Props and state;Hooks (useState, useEffect);Routing and data fetching|Build a weather or movie search app
+Responsive Design|Viewport meta tag and fluid layouts;Media queries;Flexbox and Grid for layout;Test on multiple screen sizes|Make your portfolio fully mobile-friendly
+REST APIs|HTTP methods and status codes;JSON structure;Fetch and error handling;API keys and authentication|Build an app that consumes a public API
+Testing|Why and what to test;Unit tests with Jest;Testing components;End-to-end basics|Add tests to your to-do app
+Programming Language|Syntax and data types;Object-oriented concepts;Data structures and algorithms basics;Error handling and file I/O|Build a small console application
+SQL &amp; Databases|Relational modelling and normalization;CRUD queries and JOINs;Indexes and transactions;Intro to NoSQL (MongoDB)|Design the database for a blog or shop
+Authentication|Password hashing;Sessions vs tokens;JWT flow;OAuth basics and security best practices|Add signup and login to an API
+Docker|Images vs containers;Write a Dockerfile;Volumes and networks;Docker Compose|Containerize a web app with its database
+Cloud Basics|IaaS, PaaS and SaaS;Compute, storage and networking;IAM and security basics;Deploy a simple app|Deploy an app on a free cloud tier
+System Design|Client-server and scaling basics;Load balancing and caching;Databases and sharding;Design a URL shortener|Write a design doc for a URL shortener
+Math (Linear Algebra &amp; Calculus)|Vectors and matrices;Derivatives and gradients;Chain rule;Gradient descent by hand|Implement gradient descent in NumPy
+Statistics &amp; Probability|Descriptive statistics;Probability rules and Bayes theorem;Common distributions;Hypothesis testing|Analyze a dataset and test a hypothesis
+Pandas &amp; NumPy|NumPy arrays and broadcasting;Pandas DataFrames;Cleaning and merging data;Feature engineering|Prepare a dataset for machine learning
+Machine Learning|Supervised vs unsupervised learning;Linear and logistic regression;Trees, forests and KNN;Evaluation metrics and overfitting|Predict house prices or Titanic survival
+Deep Learning|Neural network basics;Loss and backpropagation;CNNs for images;Build models in PyTorch or TensorFlow|Classify handwritten digits (MNIST)
+NLP|Text preprocessing and tokenization;TF-IDF and embeddings;Transformers and Hugging Face;Fine-tuning basics|Build a sentiment analyzer
+MLOps &amp; Deployment|Save and load models;Wrap a model in a FastAPI service;Containerize with Docker;Deploy and monitor|Deploy a model as a Streamlit app
+Linux|File system and navigation;Permissions and users;Processes and packages;Shell basics and SSH|Set up a Linux VM and host a site
+Scripting|Bash basics and variables;Loops and conditionals;Cron jobs;Automate a repetitive task|Write a backup or deploy script
+CI/CD|CI vs CD concepts;Write a pipeline file;Automated tests and builds;Automated deployment|Set up GitHub Actions to test and deploy a project
+Kubernetes|Pods, deployments and services;kubectl basics;ConfigMaps and secrets;Scaling and rolling updates|Run an app on a local cluster with minikube
+Cloud (AWS/Azure/GCP)|Core compute, storage and network services;IAM and security;Databases and serverless;Cost management|Host a static site and an API on a free tier
+Infrastructure as Code|IaC concepts;Terraform providers and resources;Variables and state;Modules and remote state|Provision a server with Terraform
+Monitoring|Metrics, logs and traces;Prometheus basics;Grafana dashboards;Alerts and incident response|Monitor a sample app with Grafana
+Design Principles|Hierarchy, contrast, alignment and spacing;Typography;Color theory and accessibility;Study real apps critically|Redesign a poorly designed screen
+User Research|Define research goals;Interviews and surveys;Personas and journey maps;Synthesize insights|Interview 5 users and write a persona
+Wireframing|Map user flows;Low-fidelity sketches;Digital wireframes;Collect feedback|Wireframe a 3-screen mobile app flow
+Figma|Frames and layers;Auto layout and components;Variants and styles;Collaboration and sharing|Design a set of app screens in Figma
+Prototyping|Link screens together;Add transitions and animations;Interactive components;Test with real users|Make a clickable prototype
+Usability Testing|Write task scenarios;Run moderated tests;Log issues by severity;Iterate on the design|Test your prototype with 3 people
+Design Systems|Tokens: colors, type, spacing;Build reusable components;Document usage rules;Study Material Design|Create a mini UI kit
+HTML and CSS Basics|HTML structure;CSS selectors and layout;Flexbox;Turn a Figma design into code|Code one of your own designs`;
+const RM={};RMT.split("\n").forEach(l=>{const p=l.split("|");RM[p[0]]=[p[1],p[2]]});
+function roadmap(s){
+ const d=RM[s[0]]||["Learn the fundamentals;Practice with small exercises;Build a mini project;Review and revise","Build a small project using this skill"];
+ const nm=s[0].replace(/&amp;/g,"and"),q=encodeURIComponent(nm+" tutorial for beginners"),rf=REFS[role];
+ return "<ol>"+d[0].split(";").map(x=>"<li>"+x+"</li>").join("")+"</ol><div><b>Practice project:</b> "+d[1]+"</div><div class='mu' style='margin-top:8px'>Start with <a href='https://www.google.com/search?q="+encodeURIComponent(s[3].replace(/&amp;/g,"and"))+"' target='_blank' rel='noopener'>"+s[3]+"</a> · <a href='https://www.youtube.com/results?search_query="+q+"' target='_blank' rel='noopener'>YouTube tutorials</a>"+(rf?" · <a href='"+rf[0]+"' target='_blank' rel='noopener'>"+rf[1]+"</a>":"")+"</div>";
+}
 function load(){try{done=JSON.parse(localStorage.getItem(key())||"{}")}catch(e){done={}}}
 function save(){try{localStorage.setItem(key(),JSON.stringify(done))}catch(e){}}
 const sel=$("role");
@@ -209,6 +260,11 @@ function render(){
   const el=document.createElement("div");el.className="step"+(d?" done":"");
   el.innerHTML='<input type="checkbox" '+(d?"checked":"")+'><div style="flex:1"><div class="t"><b>'+s[0]+'</b></div><div class="mu"><a href="https://www.google.com/search?q='+encodeURIComponent(s[3].replace(/&amp;/g,"and"))+'" target="_blank" rel="noopener">'+s[3]+"</a> · ~"+s[4]+' hrs</div></div><span class="pri '+(s[2]>=4&&!d?"hi":"")+'">'+pri+"</span>";
   el.querySelector("input").onchange=e=>{done[s[0]]=e.target.checked;save();render()};
+  const bx=el.children[1],b=document.createElement("button"),pn=document.createElement("div");
+  const op=openRM.has(s[0]);b.className="rmb";b.textContent=op?"Hide roadmap ▴":"View roadmap ▾";
+  pn.className="rm";pn.innerHTML=roadmap(s);pn.style.display=op?"block":"none";
+  b.onclick=()=>{openRM.has(s[0])?openRM.delete(s[0]):openRM.add(s[0]);const o=openRM.has(s[0]);pn.style.display=o?"block":"none";b.textContent=o?"Hide roadmap ▴":"View roadmap ▾"};
+  bx.appendChild(b);bx.appendChild(pn);
   p.appendChild(el)})
 }
 $("ext").onclick=()=>{
