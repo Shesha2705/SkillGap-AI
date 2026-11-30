@@ -20,7 +20,7 @@ h2{font-size:17px;margin:0 0 12px;display:flex;align-items:center;gap:10px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 1px 2px rgba(20,24,50,.05),0 8px 24px rgba(20,24,50,.06)}
 select,textarea,button{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:9px 12px}
 textarea{width:100%;min-height:80px;resize:vertical}
-button{cursor:pointer;transition:transform .12s,opacity .12s}button:hover{opacity:.88;transform:translateY(-1px)}button.p{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}select{min-width:240px;font-weight:600}.up{cursor:pointer;border:1px dashed var(--ac);color:var(--ac);border-radius:10px;padding:9px 14px;font-weight:600}.up:hover{background:color-mix(in srgb,var(--ac) 10%,transparent)}.up input{display:none}select:focus,textarea:focus{outline:2px solid var(--ac);outline-offset:1px}
+button{cursor:pointer;transition:transform .12s,opacity .12s}button:hover{opacity:.88;transform:translateY(-1px)}button.p{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}select{min-width:240px;font-weight:600}.up{cursor:pointer;border:1px dashed var(--ac);color:var(--ac);border-radius:10px;padding:9px 14px;font-weight:600}.up:hover{background:color-mix(in srgb,var(--ac) 10%,transparent)}.up input{display:none}a{color:var(--ac);text-decoration:none}a:hover{text-decoration:underline}.doc{border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin-top:14px;background:var(--bg)}.doc summary{cursor:pointer;font-weight:600}.doc p,.doc li{font-size:14px;color:var(--mu)}.doc code{background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:1px 6px;font-size:13px}.refs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 18px;margin:0;padding:0;list-style:none}.refs li{font-size:14px}.interp{margin-top:12px;font-size:14px}select:focus,textarea:focus{outline:2px solid var(--ac);outline-offset:1px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:flex;align-items:center;gap:6px;border:1px solid var(--bd);border-radius:999px;padding:5px 12px;cursor:pointer;user-select:none}
@@ -74,12 +74,41 @@ li{margin:3px 0}ul{margin:0;padding-left:18px}
 <div><div class="big" id="score">0%</div><div class="mu">Role readiness (weighted)</div><div class="bar" style="margin-top:8px"><i id="fill" style="width:0"></i></div></div>
 <div><div class="mu">Skills you have</div><ul id="have"></ul></div>
 </div>
+<div class="interp" id="interp"></div>
+<div class="interp" id="ref"></div>
+<details class="doc">
+<summary>📘 How to read this analysis</summary>
+<p><b>Readiness score.</b> Each skill in a role has an importance weight from 1 (nice to have) to 5 (core requirement). The score is <code>sum of weights of skills you have ÷ sum of all weights × 100</code>, so missing a core skill lowers it more than missing a minor one.</p>
+<p><b>Priority labels.</b> High (weight 4–5) skills are core requirements and should be learned first. Medium (3) and Low (1–2) skills strengthen your profile but are rarely deal-breakers.</p>
+<p><b>Learning order.</b> Skills are listed in prerequisite order (for example HTML before CSS, CSS before JavaScript, JavaScript before React), so working top to bottom is the most efficient path.</p>
+<p><b>Time estimates.</b> Hours are rough averages for a beginner to reach working proficiency. The week estimate assumes about 10 study hours per week.</p>
+<p><b>Limitations.</b></p>
+<ul>
+<li>Extraction is keyword and synonym based, so it detects skills named in your resume but cannot judge how well you know them. Review the highlighted chips and correct them manually.</li>
+<li>Role skill maps are curated approximations of typical entry-level job requirements, not an official standard. Always compare with real job postings and the roadmaps linked above.</li>
+<li>Progress is saved only in this browser (localStorage).</li>
+</ul>
+</details>
 </div>
 
 <div class="card">
 <h2><span class="n">4</span>Personalized learning path</h2>
 <p class="mu" style="margin-top:0" id="plan"></p>
 <div id="path"></div>
+</div>
+<div class="card">
+<h2><span class="n">📚</span>References and further reading</h2>
+<ul class="refs">
+<li><a href="https://roadmap.sh" target="_blank" rel="noopener">roadmap.sh – role-based developer roadmaps</a></li>
+<li><a href="https://www.freecodecamp.org/learn" target="_blank" rel="noopener">freeCodeCamp – free certifications</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Learn" target="_blank" rel="noopener">MDN Learn Web Development</a></li>
+<li><a href="https://www.kaggle.com/learn" target="_blank" rel="noopener">Kaggle Learn – data science micro-courses</a></li>
+<li><a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">Harvard CS50 – free CS courses</a></li>
+<li><a href="https://www.khanacademy.org/math/statistics-probability" target="_blank" rel="noopener">Khan Academy – statistics and probability</a></li>
+<li><a href="https://www.onetonline.org" target="_blank" rel="noopener">O*NET OnLine – occupation skill requirements</a></li>
+<li><a href="https://esco.ec.europa.eu" target="_blank" rel="noopener">ESCO – European skills and occupations taxonomy</a></li>
+</ul>
+<p class="mu" style="margin-bottom:0">Skill requirements are based on common entry-level job descriptions and public skill taxonomies such as O*NET and ESCO. Built as a college project; not career advice.</p>
 </div>
 </main>
 
@@ -147,6 +176,7 @@ const ROLES={
 };
 const $=id=>document.getElementById(id);
 let role,have=new Set(),done={};
+const REFS={"Data Analyst":["https://roadmap.sh/data-analyst","Data Analyst roadmap"],"Frontend Developer":["https://roadmap.sh/frontend","Frontend roadmap"],"Backend Developer":["https://roadmap.sh/backend","Backend roadmap"],"ML Engineer":["https://roadmap.sh/ai-data-scientist","AI and Data Scientist roadmap"],"DevOps Engineer":["https://roadmap.sh/devops","DevOps roadmap"],"UI/UX Designer":["https://roadmap.sh/ux-design","UX Design roadmap"]};
 const key=()=>"sg_done_"+role;
 function load(){try{done=JSON.parse(localStorage.getItem(key())||"{}")}catch(e){done={}}}
 function save(){try{localStorage.setItem(key(),JSON.stringify(done))}catch(e){}}
@@ -166,6 +196,8 @@ function render(){
  const got=sk.filter(s=>have.has(s[0])||done[s[0]]);
  const sc=Math.round(got.reduce((a,s)=>a+s[2],0)/tot*100);
  $("score").textContent=sc+"%";$("fill").style.width=sc+"%";$("score").style.color=sc>=70?"var(--ok)":sc>=40?"var(--ac)":"var(--bad)";
+ $("interp").innerHTML=sc>=70?"<b class='ok'>Strong match.</b> You cover most core skills for this role. Focus on projects and the remaining gaps.":sc>=40?"<b>Partial match.</b> You have a base. Close the high-priority gaps below first.":"<b class='bad'>Early stage.</b> Several core skills are missing. Follow the learning path from the top.";
+ const rf=REFS[role];$("ref").innerHTML=rf?"📖 Reference: <a href='"+rf[0]+"' target='_blank' rel='noopener'>"+rf[1]+" on roadmap.sh</a>":"";
  $("have").innerHTML=got.length?got.map(s=>'<li class="ok">'+s[0]+"</li>").join(""):'<li class="mu">None selected yet</li>';
  const gaps=sk.filter(s=>!have.has(s[0])&&!done[s[0]]);
  const hrs=gaps.reduce((a,s)=>a+s[4],0);
@@ -175,7 +207,7 @@ function render(){
   if(have.has(s[0]))return;
   const d=!!done[s[0]],pri=s[2]>=4?"High priority":s[2]==3?"Medium":"Low";
   const el=document.createElement("div");el.className="step"+(d?" done":"");
-  el.innerHTML='<input type="checkbox" '+(d?"checked":"")+'><div style="flex:1"><div class="t"><b>'+s[0]+'</b></div><div class="mu">'+s[3]+" · ~"+s[4]+' hrs</div></div><span class="pri '+(s[2]>=4&&!d?"hi":"")+'">'+pri+"</span>";
+  el.innerHTML='<input type="checkbox" '+(d?"checked":"")+'><div style="flex:1"><div class="t"><b>'+s[0]+'</b></div><div class="mu"><a href="https://www.google.com/search?q='+encodeURIComponent(s[3].replace(/&amp;/g,"and"))+'" target="_blank" rel="noopener">'+s[3]+"</a> · ~"+s[4]+' hrs</div></div><span class="pri '+(s[2]>=4&&!d?"hi":"")+'">'+pri+"</span>";
   el.querySelector("input").onchange=e=>{done[s[0]]=e.target.checked;save();render()};
   p.appendChild(el)})
 }
